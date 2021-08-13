@@ -30,7 +30,7 @@ This advice makes isearch-mb prompt show `[Case Fold]` when case fold is on:
                   (concat (if isearch-case-fold-search "[Case Fold] " "")
                           (funcall isearch--describe-regexp-mode-orig
                                    regexp-function space-before)))))
-      (funcall fn args)))
+      (apply fn args)))
 ```
 
 See also https://github.com/astoff/isearch-mb/pull/19
