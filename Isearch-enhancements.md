@@ -1,4 +1,4 @@
-## Auto-wrap
+## Auto-wrap (Emacs ≤ 27)
 
 In isearch, if you search forward, and there's no match, you have to hit `C-s` again to let it search from the beginning (called "wrap"). This advice makes it wrap automatically:
 
@@ -15,6 +15,8 @@ In isearch, if you search forward, and there's no match, you have to hit `C-s` a
                (ad-get-orig-definition #'isearch-search)))
       (isearch-repeat (if isearch-forward 'forward 'backward)))))
 ```
+
+**Note:** In Emacs 28, there is a customization variable `isearch-wrap-pause` to control this behavior.
 
 ## Case fold info in isearch-mb prompt
 
@@ -35,9 +37,9 @@ This advice makes isearch-mb prompt show `[Case Fold]` when case fold is on:
 
 See also https://github.com/astoff/isearch-mb/pull/19
 
-## Fix lazy-count info for Emacs <28
+## Fix lazy-count info for Emacs < 28
 
-For Emacs <28, when starting a search, the lazy count info shows `0/total-count`. After `isearch-repeat-forward/backward`, the current count becomes non-zero.
+For Emacs 27 or earlier, when starting a search, the lazy count info shows `0/total-count`. After `isearch-repeat-forward/backward`, the current count becomes non-zero.
 
 This is a dirty hack that fixes it. Use it at your own risk!
 
