@@ -1,6 +1,8 @@
 ## Auto-wrap (Emacs ≤ 27)
 
-In isearch, if you search forward, and there's no match, you have to hit `C-s` again to let it search from the beginning (called "wrap"). This advice makes it wrap automatically:
+In isearch, if you search forward, and there's no match, you have to
+hit `C-s` again to let it search from the beginning (called
+"wrap"). This advice makes it wrap automatically:
 
 ```elisp
 ;; Ref: https://stackoverflow.com/questions/285660/automatically-wrapping-i-search/36707038#36707038
@@ -16,11 +18,13 @@ In isearch, if you search forward, and there's no match, you have to hit `C-s` a
       (isearch-repeat (if isearch-forward 'forward 'backward)))))
 ```
 
-**Note:** In Emacs 28, there is a customization variable `isearch-wrap-pause` to control this behavior.
+**Note:** In Emacs 28, there is a customization variable
+`isearch-wrap-pause` to control this behavior.
 
 ## Case fold info in isearch-mb prompt
 
-This advice makes isearch-mb prompt show `[Case Fold]` when case fold is on:
+This advice makes isearch-mb prompt show `[Case Fold]` when case fold
+is on:
 
 ```elisp
 (define-advice isearch-mb--update-prompt (:around (fn &rest args) show-case-fold-info)
@@ -39,7 +43,9 @@ See also https://github.com/astoff/isearch-mb/pull/19
 
 ## Fix lazy-count info for Emacs < 28
 
-For Emacs 27 or earlier, when starting a search, the lazy count info shows `0/total-count`. After `isearch-repeat-forward/backward`, the current count becomes non-zero.
+For Emacs 27 or earlier, when starting a search, the lazy count info
+shows `0/total-count`. After `isearch-repeat-forward/backward`, the
+current count becomes non-zero.
 
 This is a dirty hack that fixes it. Use it at your own risk!
 
@@ -66,9 +72,12 @@ See also https://github.com/astoff/isearch-mb/issues/20
 
 ## Fringe wrap indicator (search compass)
 
-The following snipped defines a minor mode to display the relative position of the search starting point in the right fringe of the buffer.
+The following snipped defines a minor mode to display the relative
+position of the search starting point in the right fringe of the
+buffer.
 
-The arrow points towards the starting point of the search, and turns from green to red after the search wraps around.
+The arrow points towards the starting point of the search, and turns
+from green to red after the search wraps around.
 
 ``` elisp
 (defvar isearch--compass-point-ov nil)
@@ -112,9 +121,12 @@ The arrow points towards the starting point of the search, and turns from green 
 
 ## A robust query replace UI
 
-The problem of the default `query-replace` UI is when you accidently press a key that's not in `query-replace-map`, the session is terminated. This makes it feel fragile.
+The problem of the default `query-replace` UI is when you accidently
+press a key that's not in `query-replace-map`, the session is
+terminated. This makes it feel fragile.
 
-Here's an advice fixing it. When you press a non `query-replace-map` key, it opens the help info.
+Here's an advice fixing it. When you press a non `query-replace-map`
+key, it opens the help info.
 
 ```elisp
 (define-advice perform-replace (:around (fn &rest args) dont-exit-on-anykey)
