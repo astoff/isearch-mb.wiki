@@ -1,1 +1,111 @@
-Welcome to the isearch-mb wiki!
+## Auto-wrap (Emacs ≤ 27)
+
+In isearch, if you search forward, and there's no match, you have to hit `C-s` again to let it search from the beginning (called "wrap"). This advice makes it wrap automatically:
+
+```elisp
+;; Ref: https://stackoverflow.com/questions/285660/automatically-wrapping-i-search/36707038#36707038
+(define-advice isearch-search (:around (fn) auto-wrap)
+  "Auto-wrap for isearch commands."
+  (funcall fn)
+  (unless isearch-success
+    ;; `isearch-repeat' calls `isearch-search'.  We need to use the unadvised
+    ;; version, or when the wrapped search also fails, it will call
+    ;; `isearch-repeat' in turn and reach max callstack depth.
+    (cl-letf (((symbol-function 'isearch-search)
+               (ad-get-orig-definition #'isearch-search)))
+      (isearch-repeat (if isearch-forward 'forward 'backward)))))
+```
+
+**Note:** In Emacs 28, there is a customization variable `isearch-wrap-pause` to control this behavior.
+
+## Case fold info in isearch-mb prompt
+
+This advice makes isearch-mb prompt show `[Case Fold]` when case fold is on:
+
+```elisp
+(define-advice isearch-mb--update-prompt (:around (fn &rest args) show-case-fold-info)
+    "Show case fold info in the prompt."
+    (cl-letf* ((isearch--describe-regexp-mode-orig
+                (symbol-function 'isearch--describe-regexp-mode))
+               ((symbol-function 'isearch--describe-regexp-mode)
+                (lambda (regexp-function &optional space-before)
+                  (concat (if isearch-case-fold-search "[Case Fold] " "")
+                          (funcall isearch--describe-regexp-mode-orig
+                                   regexp-function space-before)))))
+      (apply fn args)))
+```
+
+See also https://github.com/astoff/isearch-mb/pull/19
+
+## Fix lazy-count info for Emacs < 28
+
+For Emacs 27 or earlier, when starting a search, the lazy count info shows `0/total-count`. After `isearch-repeat-forward/backward`, the current count becomes non-zero.
+
+This is a dirty hack that fixes it. Use it at your own risk!
+
+```elisp
+(when (version< emacs-version "28")
+  (define-advice isearch-lazy-highlight-buffer-update (:around (fn &rest args) fix)
+  "Fix the problem of current count being 0 when starting the search."
+  (cl-letf* ((my-opoint nil)
+             (window-group-start-orig (symbol-function 'window-group-start))
+             ((symbol-function 'window-group-start)
+              (lambda (&optional window)
+                (setf my-opoint (point))
+                (funcall window-group-start-orig window)))
+             (gethash-orig (symbol-function 'gethash))
+             ((symbol-function 'gethash)
+              (lambda (key &rest args)
+                (if (integerp key)
+                    (apply gethash-orig my-opoint args)
+                  (apply gethash-orig key args)))))
+    (apply fn args))))
+```
+
+See also https://github.com/astoff/isearch-mb/issues/20
+
+## Fringe wrap indicator (search compass)
+
+The following snipped defines a minor mode to display the relative position of the search starting point in the right fringe of the buffer.
+
+The arrow points towards the starting point of the search, and turns from green to red after the search wraps around.
+
+``` elisp
+(defvar isearch--compass-point-ov nil)
+(defvar isearch--compass-opoint-ov nil)
+
+(defun isearch--compass-update ()
+  (move-overlay isearch--compass-point-ov
+                (line-beginning-position) (point) (current-buffer))
+  (overlay-put isearch--compass-point-ov
+               'before-string
+               (propertize "."
+                           'display
+                           `(right-fringe
+                             ,(if (> (point) isearch-opoint) 'up-arrow 'down-arrow)
+                             ,(if isearch-wrapped 'error 'success))))
+  (move-overlay isearch--compass-opoint-ov
+                isearch-opoint isearch-opoint (current-buffer))
+  (overlay-put isearch--compass-opoint-ov
+               'before-string
+               (propertize "." 'display '(right-fringe hollow-square))))
+
+(defun isearch--compass-cleanup ()
+  (delete-overlay isearch--compass-point-ov)
+  (delete-overlay isearch--compass-opoint-ov))
+
+(define-minor-mode isearch-compass-mode
+  "Show search start and wrap status in the fringe."
+  :global t
+  (if isearch-compass-mode
+      (progn
+        (delete-overlay
+         (setq isearch--compass-point-ov (make-overlay 1 1)))
+        (delete-overlay
+         (setq isearch--compass-opoint-ov (make-overlay 1 1)))
+        (advice-add 'isearch-post-command-hook :after 'isearch--compass-update)
+        (add-hook 'isearch-mode-end-hook 'isearch--compass-cleanup))
+    (remove-hook 'isearch-mode-end-hook #'isearch--compass-cleanup)
+    (advice-remove 'isearch-post-command-hook 'isearch--compass-update)
+    (isearch--compass-cleanup)))
+```
