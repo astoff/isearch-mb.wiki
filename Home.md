@@ -1,3 +1,14 @@
+This page collects assorted tips and tricks for isearch and related
+facilities of Emacs.  Feel free to add your own!
+
+## Table of contents
+
+-  [Auto-wrap (Emacs ≤ 27)](auto-wrap-emacs--27)
+-  [Case fold info in isearch-mb prompt](case-fold-info-in-isearch-mb-prompt)
+-  [Fix lazy-count info for Emacs < 28](fix-lazy-count-info-for-emacs--28)
+-  [Fringe wrap indicator (search compass)](fringe-wrap-indicator-search-compass)
+-  [A robust query replace UI](a-robust-query-replace-ui)
+
 ## Auto-wrap (Emacs ≤ 27)
 
 In isearch, if you search forward, and there's no match, you have to
