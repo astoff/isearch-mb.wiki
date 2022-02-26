@@ -3,34 +3,12 @@ facilities of Emacs.  Feel free to add your own!
 
 ## Table of contents
 
--  [Auto-wrap (Emacs ≤ 27)](auto-wrap-emacs--27)
--  [Case fold info in isearch-mb prompt](case-fold-info-in-isearch-mb-prompt)
--  [Fix lazy-count info for Emacs < 28](fix-lazy-count-info-for-emacs--28)
--  [Fringe wrap indicator (search compass)](fringe-wrap-indicator-search-compass)
--  [A robust query replace UI](a-robust-query-replace-ui)
-
-## Auto-wrap (Emacs ≤ 27)
-
-In isearch, if you search forward, and there's no match, you have to
-hit `C-s` again to let it search from the beginning (called
-"wrap"). This advice makes it wrap automatically:
-
-```elisp
-;; Ref: https://stackoverflow.com/questions/285660/automatically-wrapping-i-search/36707038#36707038
-(define-advice isearch-search (:around (fn) auto-wrap)
-  "Auto-wrap for isearch commands."
-  (funcall fn)
-  (unless isearch-success
-    ;; `isearch-repeat' calls `isearch-search'.  We need to use the unadvised
-    ;; version, or when the wrapped search also fails, it will call
-    ;; `isearch-repeat' in turn and reach max callstack depth.
-    (cl-letf (((symbol-function 'isearch-search)
-               (ad-get-orig-definition #'isearch-search)))
-      (isearch-repeat (if isearch-forward 'forward 'backward)))))
-```
-
-**Note:** In Emacs 28, there is a customization variable
-`isearch-wrap-pause` to control this behavior.
+- [Case fold info in isearch-mb prompt](case-fold-info-in-isearch-mb-prompt)
+- [Fringe wrap indicator (search compass)](fringe-wrap-indicator-search-compass)
+- [A robust query replace UI](a-robust-query-replace-ui)
+- [Entries relevant for Emacs ≤ 27](entries-relevant-for-emacs--27)
+  - [Auto-wrap](auto-wrap)
+  - [Fix lazy-count info](fix-lazy-count-info)
 
 ## Case fold info in isearch-mb prompt
 
@@ -51,35 +29,6 @@ is on:
 ```
 
 See also https://github.com/astoff/isearch-mb/pull/19
-
-## Fix lazy-count info for Emacs < 28
-
-For Emacs 27 or earlier, when starting a search, the lazy count info
-shows `0/total-count`. After `isearch-repeat-forward/backward`, the
-current count becomes non-zero.
-
-This is a dirty hack that fixes it. Use it at your own risk!
-
-```elisp
-(when (version< emacs-version "28")
-  (define-advice isearch-lazy-highlight-buffer-update (:around (fn &rest args) fix)
-  "Fix the problem of current count being 0 when starting the search."
-  (cl-letf* ((my-opoint nil)
-             (window-group-start-orig (symbol-function 'window-group-start))
-             ((symbol-function 'window-group-start)
-              (lambda (&optional window)
-                (setf my-opoint (point))
-                (funcall window-group-start-orig window)))
-             (gethash-orig (symbol-function 'gethash))
-             ((symbol-function 'gethash)
-              (lambda (key &rest args)
-                (if (integerp key)
-                    (apply gethash-orig my-opoint args)
-                  (apply gethash-orig key args)))))
-    (apply fn args))))
-```
-
-See also https://github.com/astoff/isearch-mb/issues/20
 
 ## Fringe wrap indicator (search compass)
 
@@ -170,3 +119,57 @@ Also, here's a prettier help info than the default one:
 <Multi-file replace>
 [Y]: replace all in remaining buffers   [N]: skip to the next buffer")
 ```
+
+## Entries relevant for Emacs ≤ 27
+
+### Auto-wrap (Emacs ≤ 27)
+
+In isearch, if you search forward, and there's no match, you have to
+hit `C-s` again to let it search from the beginning (called
+"wrap"). This advice makes it wrap automatically:
+
+```elisp
+;; Ref: https://stackoverflow.com/questions/285660/automatically-wrapping-i-search/36707038#36707038
+(define-advice isearch-search (:around (fn) auto-wrap)
+  "Auto-wrap for isearch commands."
+  (funcall fn)
+  (unless isearch-success
+    ;; `isearch-repeat' calls `isearch-search'.  We need to use the unadvised
+    ;; version, or when the wrapped search also fails, it will call
+    ;; `isearch-repeat' in turn and reach max callstack depth.
+    (cl-letf (((symbol-function 'isearch-search)
+               (ad-get-orig-definition #'isearch-search)))
+      (isearch-repeat (if isearch-forward 'forward 'backward)))))
+```
+
+**Note:** In Emacs 28, there is a customization variable
+`isearch-wrap-pause` to control this behavior.
+
+## Fix lazy-count info
+
+For Emacs 27 or earlier, when starting a search, the lazy count info
+shows `0/total-count`. After `isearch-repeat-forward/backward`, the
+current count becomes non-zero.
+
+This is a dirty hack that fixes it. Use it at your own risk!
+
+```elisp
+(when (version< emacs-version "28")
+  (define-advice isearch-lazy-highlight-buffer-update (:around (fn &rest args) fix)
+  "Fix the problem of current count being 0 when starting the search."
+  (cl-letf* ((my-opoint nil)
+             (window-group-start-orig (symbol-function 'window-group-start))
+             ((symbol-function 'window-group-start)
+              (lambda (&optional window)
+                (setf my-opoint (point))
+                (funcall window-group-start-orig window)))
+             (gethash-orig (symbol-function 'gethash))
+             ((symbol-function 'gethash)
+              (lambda (key &rest args)
+                (if (integerp key)
+                    (apply gethash-orig my-opoint args)
+                  (apply gethash-orig key args)))))
+    (apply fn args))))
+```
+
+See also https://github.com/astoff/isearch-mb/issues/20
