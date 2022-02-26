@@ -1,14 +1,52 @@
 This page collects assorted tips and tricks for isearch and related
-facilities of Emacs.  Feel free to add your own!
+facilities of Emacs.  These are interesting ideas that don't fit into
+isearch-mb, or are too small to distribute as a package, or just a
+little too hacky (or a combination of these).
+
+Feel free to contribute to this wiki!
 
 ## Table of contents
 
+- [Indicate wrap status by colorizing the lazy count](#indicate-wrap-status-by-colorizing-the-lazy-count)
+- [Add search string to history when canceling](#add-search-string-to-history-when-canceling)
 - [Case fold info in isearch-mb prompt](#case-fold-info-in-isearch-mb-prompt)
 - [Fringe wrap indicator (search compass)](#fringe-wrap-indicator-search-compass)
 - [A robust query replace UI](#a-robust-query-replace-ui)
 - [Entries relevant for Emacs ≤ 27](#entries-relevant-for-emacs--27)
   - [Auto-wrap](#auto-wrap)
   - [Fix lazy-count info](#fix-lazy-count-info)
+
+## Indicate wrap status by colorizing the lazy count
+
+isearch-mb doesn't display the wrapped/overwrapped status of the
+search in the echo area.  This is [by design](https://github.com/astoff/isearch-mb/issues/7).
+
+However, the following applies some colors to the match count in the
+echo area, depending on whether the search is failed, wrapped around, or
+neither.
+
+```elisp
+(advice-add 'isearch-lazy-count-format :filter-return
+            (lambda (s) "Fontification of the lazy count."
+              (propertize s 'face (cond
+                                   ((not isearch-success) 'error)
+                                   (isearch-wrapped 'warning)
+                                   (t 'success)))))
+```
+
+## Add search string to history when canceling
+
+Normally, quitting the minibuffer or isearch with `C-g` doesn't update
+the history.  This is usually a good idea, but in the particular case
+of isearch I like to be able to continue an interrupted search.
+
+``` elisp
+(advice-add 'isearch-cancel :before
+            (lambda () "Add search string to history also when canceling."
+              (unless (string-equal "" isearch-string)
+                (isearch-update-ring isearch-string isearch-regexp))))
+
+```
 
 ## Case fold info in isearch-mb prompt
 
