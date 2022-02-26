@@ -183,7 +183,7 @@ hit `C-s` again to let it search from the beginning (called
       (isearch-repeat (if isearch-forward 'forward 'backward)))))
 ```
 
-## Fix lazy-count info
+### Fix lazy-count info
 
 For Emacs 27 or earlier, when starting a search, the lazy count info
 shows `0/total-count`. After `isearch-repeat-forward/backward`, the
