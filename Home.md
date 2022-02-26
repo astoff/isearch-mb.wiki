@@ -122,7 +122,10 @@ Also, here's a prettier help info than the default one:
 
 ## Entries relevant for Emacs ≤ 27
 
-### Auto-wrap (Emacs ≤ 27)
+### Auto-wrap
+
+**Note:** Starting from Emacs 28, there is a customization variable
+`isearch-wrap-pause` to control this behavior.
 
 In isearch, if you search forward, and there's no match, you have to
 hit `C-s` again to let it search from the beginning (called
@@ -141,9 +144,6 @@ hit `C-s` again to let it search from the beginning (called
                (ad-get-orig-definition #'isearch-search)))
       (isearch-repeat (if isearch-forward 'forward 'backward)))))
 ```
-
-**Note:** In Emacs 28, there is a customization variable
-`isearch-wrap-pause` to control this behavior.
 
 ## Fix lazy-count info
 
