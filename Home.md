@@ -3,12 +3,12 @@ facilities of Emacs.  Feel free to add your own!
 
 ## Table of contents
 
-- [Case fold info in isearch-mb prompt](case-fold-info-in-isearch-mb-prompt)
-- [Fringe wrap indicator (search compass)](fringe-wrap-indicator-search-compass)
-- [A robust query replace UI](a-robust-query-replace-ui)
-- [Entries relevant for Emacs ≤ 27](entries-relevant-for-emacs--27)
-  - [Auto-wrap](auto-wrap)
-  - [Fix lazy-count info](fix-lazy-count-info)
+- [Case fold info in isearch-mb prompt](#case-fold-info-in-isearch-mb-prompt)
+- [Fringe wrap indicator (search compass)](#fringe-wrap-indicator-search-compass)
+- [A robust query replace UI](#a-robust-query-replace-ui)
+- [Entries relevant for Emacs ≤ 27](#entries-relevant-for-emacs--27)
+  - [Auto-wrap](#auto-wrap)
+  - [Fix lazy-count info](#fix-lazy-count-info)
 
 ## Case fold info in isearch-mb prompt
 
