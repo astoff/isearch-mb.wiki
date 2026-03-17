@@ -64,18 +64,16 @@ not keep this behavior by default, and the following preserves it.
   (unwind-protect
       (progn
         ;; Quit if we really cancel
-	(advice-add 'isearch-cancel :around #'isearch-mb--after-exit)
-	(call-interactively 'isearch-abort)
+        (advice-add 'isearch-cancel :around #'isearch-mb--after-exit)
+        (call-interactively 'isearch-abort)
         ;; Otherwise, refresh the minibuffer
-	(let ((after-change-functions nil)
-	      (post-command-hook nil)
-	      (minibuffer-exit-hook nil))
-	  (delete-minibuffer-contents)
-	  (insert isearch-string)
-	  (goto-char (point-max))))
+        (let ((after-change-functions nil)
+              (post-command-hook nil)
+              (minibuffer-exit-hook nil))
+          (delete-minibuffer-contents)
+          (insert isearch-string)
+          (goto-char (point-max))))
     (advice-remove 'isearch-cancel #'isearch-mb--after-exit)))
-
-(define-key isearch-mb-minibuffer-map (kbd "C-g") #'isearch-mb-abort)
 ```
 
 ## Case fold info in isearch-mb prompt
