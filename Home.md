@@ -9,6 +9,7 @@ Feel free to contribute to this wiki!
 
 - [Indicate wrap status by colorizing the lazy count](#indicate-wrap-status-by-colorizing-the-lazy-count)
 - [Add search string to history when canceling](#add-search-string-to-history-when-canceling)
+- [Preserve isearch C-g remove non-matching segment](#preserve-isearch-C-g-remove-non-matching-segment)
 - [Case fold info in isearch-mb prompt](#case-fold-info-in-isearch-mb-prompt)
 - [Fringe wrap indicator (search compass)](#fringe-wrap-indicator-search-compass)
 - [A robust query replace UI](#a-robust-query-replace-ui)
