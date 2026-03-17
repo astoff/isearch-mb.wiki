@@ -67,7 +67,7 @@ not keep this behavior by default, and the following preserves it.
 	(advice-add 'isearch-cancel :around #'isearch-mb--after-exit)
 	(call-interactively 'isearch-abort)
         ;; Otherwise, refresh the minibuffer
-	(let ((after-change-functions nil) ; TODO - are these necessary?
+	(let ((after-change-functions nil)
 	      (post-command-hook nil)
 	      (minibuffer-exit-hook nil))
 	  (delete-minibuffer-contents)
