@@ -48,6 +48,36 @@ of isearch I like to be able to continue an interrupted search.
 
 ```
 
+## Preserve isearch C-g remove non-matching segment
+
+`C-g` in isearch exits only if the current search is successful, otherwise
+it trims away the non-matching part of the search string. isearch-mb does
+not keep this behavior by default, and the following preserves it.
+
+```
+;; By default, isearch-mb assumes isearch-abort always quits
+;; When using the remove non-matching segment feature, this is false
+(delq #'isearch-abort isearch-mb--after-exit)
+
+(defun isearch-mb-abort ()
+  (interactive)
+  (unwind-protect
+      (progn
+        ;; Quit if we really cancel
+	(advice-add 'isearch-cancel :around #'isearch-mb--after-exit)
+	(call-interactively 'isearch-abort)
+        ;; Otherwise, refresh the minibuffer
+	(let ((after-change-functions nil) ; TODO - are these necessary?
+	      (post-command-hook nil)
+	      (minibuffer-exit-hook nil))
+	  (delete-minibuffer-contents)
+	  (insert isearch-string)
+	  (goto-char (point-max))))
+    (advice-remove 'isearch-cancel #'isearch-mb--after-exit)))
+
+(define-key isearch-mb-minibuffer-map (kbd "C-g") #'isearch-mb-abort)
+```
+
 ## Case fold info in isearch-mb prompt
 
 This advice makes isearch-mb prompt show `[Case Fold]` when case fold
