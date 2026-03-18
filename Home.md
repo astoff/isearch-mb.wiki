@@ -13,6 +13,8 @@ Feel free to contribute to this wiki!
 - [Case fold info in isearch-mb prompt](#case-fold-info-in-isearch-mb-prompt)
 - [Fringe wrap indicator (search compass)](#fringe-wrap-indicator-search-compass)
 - [A robust query replace UI](#a-robust-query-replace-ui)
+- [Quit isearch *after* finishing command (e.g. avy)](#quit-isearch-after-finishing-command)
+- [Re-centering the screen](#recentering-the-screen)
 - [Entries relevant for Emacs ≤ 27](#entries-relevant-for-emacs--27)
   - [Auto-wrap](#auto-wrap)
   - [Fix lazy-count info](#fix-lazy-count-info)
@@ -185,6 +187,48 @@ Also, here's a prettier help info than the default one:
 [C-w]: delete match and recursive edit  [E]: edit the replacement string.
 <Multi-file replace>
 [Y]: replace all in remaining buffers   [N]: skip to the next buffer")
+```
+
+## Quit isearch *after* finishing command (e.g. avy)
+
+Oftentimes, one may want to execute a command that leaves isearch, but stay at the 
+isearch point while the command runs. For instance, you may isearch somewhere and try
+to avy to somewhere on the screen. You want to stay at the screen while you avy to the
+destination, and exit isearch *afterwards*.
+
+Adding to the `isearch-mb--after-exit` list causes you to exit isearch *before* the
+command runs, causing isearch to return to where search started and moving the
+destination off-screen. Instead, you can add an advice to `isearch-mb--after-exit`
+after your command.
+
+
+```
+(advice-add 'avy-goto-char-2 :after
+            (lambda (&rest args) "Quit isearch if left minibuffer"
+              (when (and isearch-mode (not (minibufferp)))
+                (isearch-mb--after-exit '(lambda () nil)))))
+```
+
+## Re-centering the screen
+
+Re-centering the screen works like you expect (define key in keymap and add to 
+`isearch-mb--with-buffer`). However, the newly exposed screen sections do not have 
+their search matches highlighted, so you have to remind isearch to update. 
+
+```
+(defun isearch-mb-recenter-other-window ()
+  (interactive)
+  (call-interactively 'recenter-other-window)
+  (isearch-update))
+(defun isearch-mb-recenter-top-bottom ()
+  (interactive)
+  (call-interactively 'recenter-top-bottom)
+  (isearch-update))
+
+(add-to-list 'isearch-mb--with-buffer #'isearch-mb-recenter-other-window)
+(define-key isearch-mb-minibuffer-map (kbd "C-M-S-l") #'isearch-mb-recenter-other-window)
+(add-to-list 'isearch-mb--with-buffer #'isearch-mb-recenter-top-bottom)
+(define-key isearch-mb-minibuffer-map (kbd "C-l") #'isearch-mb-recenter-top-bottom)
 ```
 
 ## Entries relevant for Emacs ≤ 27
