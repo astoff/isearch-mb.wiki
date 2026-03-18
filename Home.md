@@ -206,7 +206,7 @@ after your command.
 (advice-add 'avy-goto-char-2 :after
             (lambda (&rest args) "Quit isearch if left minibuffer"
               (when (and isearch-mode (not (minibufferp)))
-                (isearch-mb--after-exit '(lambda () nil)))))
+                (isearch-mb--after-exit #'isearch-done))))
 ```
 
 ## Re-centering the screen
